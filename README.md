@@ -1,12 +1,14 @@
 # Brain Lab
 
-**A simulated MicroDuck that sees through a model of the human brain, and a fair test of whether the brain part helps.**
+**A simulated MicroDuck that sees through a model of the human brain and picks its own next move.**
 
-![What the duck sees: a ball, a toy and two other ducks](docs/img/first-looks.png)
+![Camera frames become numbers, the numbers light up a brain, the brain's numbers become a choice, and the duck kicks a ball](docs/img/see-think-choose-move.gif)
 
-Meta's [TRIBE v2](https://github.com/facebookresearch/tribev2) was trained to predict how human brains respond to video. Here it watches a simulated duck's head camera. The Sparrow, a small network we trained, turns TRIBE's inner numbers into one of five moves, and MicroDuck's official policies carry it out.
+Meta's [TRIBE v2](https://github.com/facebookresearch/tribev2) was trained to predict how human brains respond to video. Here it watches a simulated duck's head camera. A small [Sparrow Decider](https://sparrowdecider.com) turns TRIBE's embeddings into one of five moves, and MicroDuck's official policies carry it out.
 
-It works. The brain-driven duck picks the right move in 80.7% of 500 rooms it has never seen. Then we took the brain part out, and the duck got better.
+The brain-driven duck picks the right one of five moves in 80.7% of 500 rooms it has never seen. Always walking would get 20%.
+
+We also tested what the brain step adds. For these five moves the duck's eyes, V-JEPA 2, already know enough, and reading them directly scores higher. The brain model was trained on people watching films, and it blurs small things on the floor.
 
 | 500 unseen rooms, right move | Sparrow, trained | Nearest of 200 examples |
 |---|---|---|
@@ -14,9 +16,11 @@ It works. The brain-driven duck picks the right move in 80.7% of 500 rooms it ha
 | TRIBE with random weights | 95.8% | 57.4% |
 | TRIBE v2 mini | 80.7% | 56.6% |
 
-Always walking gets 20%. A plain rule on Pollen's object detector gets 54%. In 200 more rooms the duck also had to do the move: the whole job worked 146 times with the brain part and 180 without it. A duck that is told the right move manages 182. None fell.
+A plain rule on Pollen's object detector gets 54%. In 200 more rooms the duck also had to do the move: the whole job worked 146 times with the brain part and 180 without it. A duck that is told the right move manages 182. None fell.
 
-The rule was [written and committed](docs/RULE-1.md) before any test room existed. The full story, with what went wrong, is in [docs/REPORT.md](docs/REPORT.md).
+Those runs did the last steps from memory. Now the duck keeps its eyes on the target, looks down and checks before it acts. In 60 new rooms for each move, kicks went from 39 to 53 and pick-ups from 54 to 58 ([rule 2](docs/RULE-2.md)).
+
+The first rule was [written and committed](docs/RULE-1.md) before any test room existed. The full story, with what went wrong, is in [docs/REPORT.md](docs/REPORT.md).
 
 **Simulation only.** No real duck has tried this. No person was scanned, and no brain controls the duck: TRIBE predicts an average person's response.
 
@@ -34,7 +38,8 @@ To send each move to a duck in [Quack](https://github.com/cagataycali/quack-the-
 
 1. **See.** 16 frames from the last 4 s go through V-JEPA 2 Large: 1,024 numbers.
 2. **Think.** TRIBE v2 mini turns them into 1,152 numbers, and into a prediction for 20,484 points of the cortex, which the page shows.
-3. **Choose.** The Sparrow (0.36 million weights) scores five moves. Not sure means stand still.
+3. **Choose.** The Sparrow scores five moves. Not sure means stand still.
+   *Sparrow Deciders are small decision models: they pick one answer from a fixed list and say how sure they are. This one has 0.36 million weights and was trained from scratch on TRIBE's embeddings from 1,500 simulated rooms. It is separate from the text models in the `sparrow-decider` package.*
 4. **Move.** Kick, ground pick, turn, stand or walk, all official MicroDuck policies. Pollen's detector says where the thing is.
 
 The duck gets only what a real one has: camera frames, its own pose and dead reckoning. In simulation the pose is exact, which a real duck's is not.
@@ -45,7 +50,8 @@ The duck gets only what a real one has: camera frames, its own pose and dead rec
 | `lab/eyes.py` | V-JEPA 2 and TRIBE v2 mini, camera only |
 | `lab/score.py` | the choosers, the Sparrow and the test |
 | `lab/act.py`, `lab/detect.py` | walk up to the thing and do the move |
-| `lab/live.py` | the 200 whole runs |
+| `lab/live.py`, `lab/moves.py` | the whole runs, and the test of looking down |
+| `lab/demo.py` | records the run in the animation |
 | `lab/quack_link.py` | sends moves to Quack through its MCP server |
 
 ## Credits

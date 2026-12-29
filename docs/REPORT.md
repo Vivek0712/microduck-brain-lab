@@ -2,7 +2,9 @@
 
 30 December 2026. Simulation only.
 
-**Yes, but the brain part made it worse.** A duck that sees through TRIBE v2 mini, with a small trained chooser, picks the right one of five moves in 80.7% of 500 unseen rooms. The same chooser reading V-JEPA 2, the video model TRIBE is built on, gets 98.4%. By the [rule we committed first](RULE-1.md), the brain part did not help.
+**Yes.** A duck that sees through TRIBE v2 mini, with a small decision model trained on its embeddings (a Sparrow Decider), picks the right one of five moves in 80.7% of 500 unseen rooms. The same chooser reading V-JEPA 2, the video model TRIBE is built on, gets 98.4%. By the [rule we committed first](RULE-1.md), the brain step did not help with these five moves.
+
+![See, think, choose, move](img/see-think-choose-move.gif)
 
 ## Results
 
@@ -39,9 +41,20 @@ Always walk: 20%. A rule on Pollen's detector: 54%.
 | TRIBE, nearest | 108 | 103 |
 | Always walk | 40 | 40 |
 
-No falls. The misses left at the top are the kick (29 of 40) and the ground pick (33 of 40).
+No falls. These runs used the first version of the movement, which did the last steps from memory. **Correction:** some of its kicks were counted when the ball was already rolling from a bump. Scored strictly, the told duck's kicks were 25 of 40, not 29. All rows share this fault, so the ball numbers in this table are a little high.
 
-## Why the brain part lost
+## Looking down on the way
+
+The first duck lost sight of the thing about half a metre away. Now the head follows it all the way. A step away the duck stops, looks down, measures and lines up. After a kick it steps back and looks, and tries again if the ball is still there. It always uses the left foot. Under [Rule 2](RULE-2.md), in 60 new rooms for each move:
+
+| Move | Before | After | Difference, 95% interval |
+|---|---|---|---|
+| Kick | 39 | 53 | +23.3 points, 10.0 to 36.7 |
+| Ground pick | 54 | 58 | +6.7 points, 1.7 to 13.3 |
+
+Both pass. No falls. A kick run takes about 4 s longer. The official walk already takes head commands, so nothing was trained. The kick result is for all the changes together: we did not test looking down apart from the left foot and the second try.
+
+## Why reading V-JEPA 2 directly scored higher
 
 TRIBE sees only the 1,024 numbers V-JEPA 2 hands it, so it cannot add detail. It was trained to keep what predicts slow brain responses to films, and a 3 cm toy on the floor matters little there. In its 1,152 numbers, 4 directions carry 90% of what varies between our rooms. The small differences we need are still in there, but faint.
 
@@ -55,13 +68,15 @@ TRIBE sees only the 1,024 numbers V-JEPA 2 hands it, so it cannot add detail. It
 - Nothing about TRIBE as a brain model. We used it for something it was not made for, with the mini weights, no sound, and 16 frames instead of 64.
 - Nothing about finding the way. The duck makes one choice per look among five moves, with one thing in the room.
 - The duck's own position is exact in simulation. A real duck's drifts.
-- The ground pick is scored by the beak reaching within 3 cm. We did not check holding.
+- The ground pick is scored by the beak coming within 3 cm. We did not check holding, and the pick itself runs without looking.
+- The new movement was not run together with the choosers, so there is no new whole-run number.
 
 ## What went wrong on the way
 
 - The walk ignores commands under about 0.25 m/s, and leans about 7 degrees left.
 - Our first camera crop cut off walls and ducks.
-- An early kick score of 26 of 35 counted bumps. The strict count was 18, then 26 again once the duck paused to look.
+- Bumped balls were counted as kicks twice, in an early score and again in the live runs above.
+- The first versions of looking down made the kick worse, 25 against 32 of 40: the head was not low enough while walking, and the duck thought it had lost a ball that was at its feet.
 - 64 frames take 5.4 s on the Mac, so the live duck uses 16. On the test rooms this made little difference for the nearest chooser.
 
 ## Cost

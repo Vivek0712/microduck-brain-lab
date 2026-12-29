@@ -30,5 +30,6 @@ export async function startFlow(root, duck, shapes) {
   }
   const loop = now => { if (!on) return; const dt = Math.min(.1, (now - last) / 1000); last = now; if (!still) { t += dt; if (t > LONG) { t = 0; stage.look = null } } draw(dt); requestAnimationFrame(loop) }
   root.at = s => { on = false; const dt = Math.max(0, s - t); t = s; draw(s < .05 ? .5 : Math.min(dt, .2)) }          // used to save the GIF frame by frame
+  if (!still) t = 1.5; draw(.01); if (!still) t = 0
   new IntersectionObserver(e => { const v = e[0].isIntersecting; if (v && !on) { on = true; last = performance.now(); requestAnimationFrame(loop) } else if (!v) on = false }, { rootMargin: '80px' }).observe(root)
 }
