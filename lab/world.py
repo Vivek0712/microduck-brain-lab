@@ -50,6 +50,17 @@ def pattern(kind, rng, n=512):
     return (255 * (a * (1 - m) + b * m)).astype(np.uint8)
 
 
+class Neck:
+    """The official walk with a head command (neck pitch, head pitch, head yaw, head roll, in radians), which Quack's rehearsal leaves at zero. Eased in: a jump can tip the duck over."""
+
+    def __init__(self, net):
+        self.net, self.mouth, self.owns_mouth, self.now, self.want = net, net.mouth, net.owns_mouth, np.zeros(4), np.zeros(4)
+
+    def __call__(self, obs):
+        self.now = self.now + .06 * (self.want - self.now); obs = np.array(obs, copy=True); k = len(obs) - (14 if self.mouth else 13) + 3; obs[k:k + 4] = self.now
+        return self.net(obs)
+
+
 class World:
     """One room with at most one thing that matters in it. `kind` is what the simulator put there; the duck is never told."""
 
@@ -99,9 +110,9 @@ class World:
         d.servos.random, d.servos.queue = np.random.default_rng([seed, 5]), [d.joints()] * 7
         mujoco.mj_forward(m, d.data)
         if kind != "clear": self.thing = m.geom("thing").id
-        self.net, self.rng, self.tilt = q.Network(POLICIES / "velstand.onnx"), rng, rng.normal(0, math.radians(.7), 3)
+        self.net, self.rng, self.tilt = Neck(q.Network(POLICIES / "velstand.onnx")), rng, rng.normal(0, math.radians(.7), 3)
         self.blur, self.noise, self.gain = rng.uniform(0, .12), rng.uniform(0, 6), rng.uniform(.8, 1.2)
-        self.renderer = self.last = None; self.lean = 0.; self.film, self.ticks, self.touched, self.fell = [], 0, False, False
+        self.renderer = self.last = self.watch = None; self.lean = 0.; self.film, self.ticks, self.touched, self.fell = [], 0, False, False
         self.record, self.seen, self.sparkle = False, [], np.random.default_rng([seed, 9])       # record=True keeps the camera pictures for the playground
 
     def other(self, spec, x, y, yaw):
@@ -141,12 +152,23 @@ class World:
         if self.record: self.seen.append((self.ticks / q.HZ, out))
         return out
 
-    def ray(self, u, v):
-        """Where a pixel of `see()` meets the floor, in metres ahead and to the left of the duck. The camera's small tilt error is not known to the duck."""
+    def look_at(self, far, z=0.):
+        """Keep the camera on a spot `far` metres ahead and `z` high. far=None looks level again."""
+        x, y, h = self.pose(); self.watch = None if far is None else (x + math.cos(h) * far, y + math.sin(h) * far, z)
+        if far is None: self.net.want = np.zeros(4)
+
+    def aim(self):
+        """Turn the head until the camera really points at the spot. The walk tips the head up by several degrees, so a fixed angle is not enough. The policy was trained with up to 1.1 rad."""
+        p, R = self.eye(); c = R.T @ (np.array(self.watch) - p); w, ahead = self.net.want, max(c[0], .02)          # the spot as the camera sees it: forward, left, up
+        down, left = math.atan2(-c[2], ahead), math.atan2(c[1], ahead)
+        w[1] = np.clip(w[1] + .12 * down, 0, 1.1); w[2] = np.clip(w[2] + .1 * left, -.7, .7)
+
+    def ray(self, u, v, z=0.):
+        """Where a pixel of `see()` meets the floor, or the level `z` above it, in metres ahead and to the left of the duck. The camera's small tilt error is not known to the duck."""
         p, R = self.eye(); k = math.tan(math.radians(TALL / 2)) / 228
         g = R @ np.array([1., -(u - SIZE / 2) * k, -(v - SIZE / 2) * k])
         if g[2] > -.02: return None
-        hit = p - g * (p[2] / g[2]); w = self.duck.data.qpos; yaw = math.atan2(2 * (w[3] * w[6] + w[4] * w[5]), 1 - 2 * (w[5] ** 2 + w[6] ** 2)); dx, dy = hit[:2] - w[:2]
+        hit = p - g * ((p[2] - z) / g[2]); w = self.duck.data.qpos; yaw = math.atan2(2 * (w[3] * w[6] + w[4] * w[5]), 1 - 2 * (w[5] ** 2 + w[6] ** 2)); dx, dy = hit[:2] - w[:2]
         return math.cos(yaw) * dx + math.sin(yaw) * dy, -math.sin(yaw) * dx + math.cos(yaw) * dy
 
     def pose(self):
@@ -155,6 +177,7 @@ class World:
 
     def step(self, twist=(0, 0, 0), net=None, scale=None):
         d, still = self.duck, math.hypot(*twist) < .05 and net is None
+        if self.watch and net is None: self.aim()
         d.step(net or self.net, list(twist), scale or (1. if still else .9), .8 if still else 1.)
         self.ticks += 1; m = d.model
         self.fell |= bool(rot(d.data.qpos[3:7])[2, 2] < .5 or d.data.qpos[2] < .05)

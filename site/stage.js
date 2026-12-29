@@ -32,8 +32,8 @@ export class Stage {
     this.duck.pose(this.a, this.qa, A.slice(7, 22).map((v, j) => v + (B[7 + j] - v) * u))
     if (this.thing && A.length > 22) this.thing.position.set(A[22], A[23], A[24])
     if (this.crown) { this.duck.root.updateMatrixWorld(true); const h = V(0, 0, 0).setFromMatrixPosition(this.duck.head.matrixWorld); h.z += .135; this.crown.position.lerp(h, this.time < .05 ? 1 : 1 - Math.exp(-dt * 9)) }
-    const want = V(this.a.x + .3, this.a.y, .17); this.look ? this.look.lerp(want, 1 - Math.exp(-dt * 3)) : this.look = want
-    const far = this.cam.aspect < 1.1 ? 2.3 : 1.5; this.cam.position.set(this.look.x - far * .28, this.look.y - far * .86, .1 + far * .42); this.cam.lookAt(this.look)
+    const want = V(this.a.x + (this.lead ?? .3), this.a.y, this.near ? .13 : .17); this.look ? this.look.lerp(want, 1 - Math.exp(-dt * 3)) : this.look = want
+    const far = this.near ?? (this.cam.aspect < 1.1 ? 2.3 : 1.5); this.cam.position.set(this.look.x - far * .28, this.look.y - far * .86, .1 + far * .42); this.cam.lookAt(this.look)
     this.sun.position.set(this.look.x - 1, this.look.y - 1.2, 2.6); this.sun.target.position.copy(this.look); this.r.render(this.scene, this.cam)
   }
 }

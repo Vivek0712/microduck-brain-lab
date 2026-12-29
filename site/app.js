@@ -1,10 +1,11 @@
 import { readDuck } from './duck.js'
 import { Stage, LOOK } from './stage.js'
+import { startFlow } from './flow.js'
 import { readCortex, Cortex, BrainView } from './brain.js'
 const $ = i => document.getElementById(i), SCENES = [['any', 'Surprise', 'The duck never knows'], ['ball', 'Ball', 'Kick it'], ['toy', 'Small toy', 'Pick it up'], ['wall', 'Wall', 'Turn away'], ['duck', 'Another duck', 'Wait'], ['clear', 'Clear floor', 'Walk on']]
 const SAY = { kick: 'Kick', ground_pick: 'Ground pick', turn: 'Turn away', stand: 'Stand still', walk: 'Walk on', unsure: 'Not sure' }, NAME = Object.fromEntries(SCENES.map(s => [s[0], s[1]]))
 let want = 'any', busy = false, queued = false, second = 0, next = null, run = null, shown = false, pics = [], last = performance.now()
-const stage = new Stage($('canvas'), await readDuck('/vendor/microduck/duck.bin')), eye = $('eye').getContext('2d'), shapes = await readCortex(), brain = new Cortex(shapes), view = new BrainView($('brain'), brain), small = new Cortex(shapes)
+const model = await readDuck('/vendor/microduck/duck.bin'), stage = new Stage($('canvas'), model), eye = $('eye').getContext('2d'), shapes = await readCortex(), brain = new Cortex(shapes), view = new BrainView($('brain'), brain), small = new Cortex(shapes)
 stage.wear(small)
 for (const [id, k, on, off] of [['puff', 'wantPuff', 'Fold', 'Inflate'], ['open', 'wantOpen', 'Close', 'Open']]) $(id).onclick = () => { brain[k] = 1 - brain[k]; $(id).textContent = brain[k] ? on : off; $(id).setAttribute('aria-pressed', !!brain[k]) }
 for (const [k, n, d] of SCENES) { const b = document.createElement('button'); b.innerHTML = `${n}<small>${d}</small>`; b.onclick = () => { want = k; marks(); go() }; b.dataset.k = k; $('picks').append(b) }
@@ -46,9 +47,10 @@ function tick(now) {
 const pct = v => (v * 100).toFixed(1).replace('.0', '') + '%'
 fetch('/data/results.json').then(r => r.ok ? r.json() : null).then(d => {
   if (!d) return; const t = d.test
-  $('lead').textContent = `We tested 500 rooms with floors and colours the duck had never seen, under a rule written down beforehand. With the brain part, the Sparrow picked the right move ${pct(t.tribe.sparrow.right)} of the time. Reading V-JEPA 2 directly, it picked right ${pct(t.vjepa.sparrow.right)} of the time.`
+  $('lead').textContent = `The brain-driven duck picked the right one of five moves in ${pct(t.tribe.sparrow.right)} of 500 test rooms. Always walking would get ${pct(t.always_walk)}. The floors, colours and layouts were all new to it.`
+  $('learned').textContent = `The duck's eyes, V-JEPA 2, already know enough for these five moves: the Sparrow gets ${pct(t.vjepa.sparrow.right)} from them directly. The brain model was trained on people watching films, and it blurs small things, like a 3 cm toy on the floor. Walls and other ducks it gets right ${pct(t.tribe.sparrow.kinds[2])} and ${pct(t.tribe.sparrow.kinds[3])} of the time.`
   for (const [n, v, c] of [['V-JEPA 2 + Sparrow', t.vjepa.sparrow.right, 'var(--good)'], ['Random TRIBE + Sparrow', t.random.sparrow.right, '#A9B6CB'], ['TRIBE v2 + Sparrow', t.tribe.sparrow.right, 'var(--yolk)'], ['V-JEPA 2, nearest', t.vjepa.nearest.right, '#B4C1D8'], ['TRIBE v2, nearest', t.tribe.nearest.right, '#B4C1D8'], ['Always walk', t.always_walk, '#B4C1D8']]) { const e = document.createElement('div'); e.className = 'bar wide'; e.innerHTML = `<span>${n}</span><i><b style="width:${v * 100}%;background:${c}"></b></i><span>${pct(v)}</span>`; $('chart').append(e) }
   const l = d.live; if (l) $('live').textContent = `Then it had to do the move, in 200 more rooms. The whole job, from looking to a finished move, worked ${l['tribe, sparrow'].worked} times with the brain part and ${l['vjepa, sparrow'].worked} times without it. A duck that is told the right move manages ${l['told the right move'].worked}, so the rest is the kick and the pick-up missing.`
   if (d.extra) $('fair').textContent = `One thing in TRIBE's favour: every Sparrow got the same short training, and TRIBE's was still improving when it stopped. With five times more, it went from ${pct(d.extra.tribe[1500].right)} to ${pct(d.extra.tribe[7500].right)} on our development rooms. We checked that after the test, so it does not change the score.`
 })
-$('again').onclick = () => go(); $('eye2').onchange = $('reader').onchange = () => go(); marks(); requestAnimationFrame(tick); go()
+$('again').onclick = () => go(); $('eye2').onchange = $('reader').onchange = () => go(); marks(); requestAnimationFrame(tick); go(); startFlow($('flow'), model, shapes)

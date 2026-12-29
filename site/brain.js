@@ -38,6 +38,6 @@ export class BrainView {
   frame(dt) {
     const c = this.canvas, w = c.clientWidth, h = c.clientHeight; if (w && (w !== this.w || h !== this.h)) { this.w = w; this.h = h; this.r.setPixelRatio(Math.min(devicePixelRatio, 2)); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix() }
     this.idle += dt; if (this.idle > 0 && !this.drag && !matchMedia('(prefers-reduced-motion: reduce)').matches) this.a += dt * .16
-    const far = 4.7 + this.cortex.open * 1.6, k = Math.cos(this.b); this.cam.position.set(Math.cos(this.a) * far * k, Math.sin(this.a) * far * k, Math.sin(this.b) * far); this.cam.lookAt(0, 0, 0); this.sun.position.copy(this.cam.position).add(new T.Vector3(0, 0, 3)); this.r.render(this.scene, this.cam)
+    const far = 4.7 + (this.back ?? 0) + this.cortex.open * 1.6, k = Math.cos(this.b); this.cam.position.set(Math.cos(this.a) * far * k, Math.sin(this.a) * far * k, Math.sin(this.b) * far); this.cam.lookAt(0, 0, 0); this.sun.position.copy(this.cam.position).add(new T.Vector3(0, 0, 3)); this.r.render(this.scene, this.cam)
   }
 }
