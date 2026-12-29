@@ -4,7 +4,7 @@ import { startFlow } from './flow.js'
 import { readCortex, Cortex, BrainView } from './brain.js'
 const $ = i => document.getElementById(i), SCENES = [['any', 'Surprise', 'The duck never knows'], ['ball', 'Ball', 'Kick it'], ['toy', 'Small toy', 'Pick it up'], ['wall', 'Wall', 'Turn away'], ['duck', 'Another duck', 'Wait'], ['clear', 'Clear floor', 'Walk on']]
 const SAY = { kick: 'Kick', ground_pick: 'Ground pick', turn: 'Turn away', stand: 'Stand still', walk: 'Walk on', unsure: 'Not sure' }, NAME = Object.fromEntries(SCENES.map(s => [s[0], s[1]]))
-let want = 'any', busy = false, queued = false, second = 0, next = null, run = null, shown = false, pics = [], last = performance.now()
+let runs = 0, rights = 0, dones = 0, want = 'any', busy = false, queued = false, second = 0, next = null, run = null, shown = false, pics = [], last = performance.now()
 const model = await readDuck('/vendor/microduck/duck.bin'), stage = new Stage($('canvas'), model), eye = $('eye').getContext('2d'), shapes = await readCortex(), brain = new Cortex(shapes), view = new BrainView($('brain'), brain), small = new Cortex(shapes)
 stage.wear(small)
 for (const [id, k, on, off] of [['puff', 'wantPuff', 'Fold', 'Inflate'], ['open', 'wantOpen', 'Close', 'Open']]) $(id).onclick = () => { brain[k] = 1 - brain[k]; $(id).textContent = brain[k] ? on : off; $(id).setAttribute('aria-pressed', !!brain[k]) }
@@ -34,7 +34,8 @@ function decide() {
   for (const n of c.near) { const d = document.createElement('div'); d.innerHTML = `<img alt="${NAME[n.kind]}" src="data:image/jpeg;base64,${n.img}"><small>${NAME[n.kind]}</small>`; $('near').append(d) }
 }
 function end() {
-  const o = run.outcome, tr = document.createElement('tr'); tr.innerHTML = `<td>${NAME[run.kind]}</td><td>${SAY[run.choice.move]}</td><td class="${run.right ? 'good' : 'bad'}">${run.right ? 'Yes' : 'No'}</td><td class="${o.done ? 'good' : 'bad'}">${o.done ? 'Yes' : o.fell ? 'No, it fell' : 'No'}</td>`; $('log').prepend(tr); run.logged = true
+  const o = run.outcome, tr = document.createElement('tr'); tr.innerHTML = `<td>${NAME[run.kind]}</td><td>${SAY[run.choice.move]}</td><td class="${run.right ? 'good' : 'bad'}">${run.right ? 'Yes' : 'No'}</td><td class="${o.done ? 'good' : 'bad'}">${o.done ? 'Yes' : o.fell ? 'No, it fell' : 'No'}</td>`; $('log').prepend(tr); run.logged = true; while ($('log').rows.length > 50) $('log').lastChild.remove()
+  runs++; rights += run.right; dones += o.done; $('tally').textContent = `${runs} ${runs === 1 ? 'run' : 'runs'}: right move ${rights}, move worked ${dones}.`
 }
 function tick(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now; stage.frame(dt); brain.step(dt); small.step(dt); view.frame(dt)
