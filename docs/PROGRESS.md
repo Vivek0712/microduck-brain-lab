@@ -38,3 +38,5 @@ Things I got wrong on the way: the walk ignores commands under about 0.25 m/s; m
 **Stages 4 to 6: done.** 1,500 training, 300 development and 500 test looks recorded on a rented RTX 3090 ($0.18, destroyed). Test scored once. The brain part did not help: 80.7% against 98.4% without it. Whole runs: 146 and 180 of 200. The trained chooser is on the page, and moves can be sent to Quack. Full story: [REPORT.md](REPORT.md).
 
 **Stage 7: looking down.** Asked for by Vivek after watching the runs. Kick 39 to 53 of 60, ground pick 54 to 58 of 60, under Rule 2. The page has a four-step animation of a real run.
+
+**Stage 8: roaming.** 24 new rooms under Rule 3: 2.5 m² visited against 1.2 for always walking, no falls: pass. More kicked and reached than a random duck, 18 against 10, but not beyond chance: not shown.

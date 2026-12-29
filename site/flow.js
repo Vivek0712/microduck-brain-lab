@@ -28,7 +28,7 @@ export async function startFlow(root, duck, shapes) {
     const go = Math.max(0, t - 8.1); stage.time = d.from + go; stage.frame(0)
     const step = t < 3.3 ? 0 : t < 6.4 ? 1 : t < 7.9 ? 2 : 3; cells.forEach((e, i) => e.parentNode.classList.toggle('on', i === step))
   }
-  const loop = now => { if (!on) return; const dt = Math.min(.1, (now - last) / 1000); last = now; if (!still) { t += dt; if (t > LONG) { t = 0; stage.look = null } } draw(dt); requestAnimationFrame(loop) }
+  const loop = now => { if (!on) return; const dt = Math.max(0, Math.min(.1, (now - last) / 1000)); last = now; if (!still) { t += dt; if (t > LONG) { t = 0; stage.look = null } } draw(dt); requestAnimationFrame(loop) }
   root.at = s => { on = false; const dt = Math.max(0, s - t); t = s; draw(s < .05 ? .5 : Math.min(dt, .2)) }          // used to save the GIF frame by frame
   if (!still) t = 1.5; draw(.01); if (!still) t = 0
   new IntersectionObserver(e => { const v = e[0].isIntersecting; if (v && !on) { on = true; last = performance.now(); requestAnimationFrame(loop) } else if (!v) on = false }, { rootMargin: '80px' }).observe(root)

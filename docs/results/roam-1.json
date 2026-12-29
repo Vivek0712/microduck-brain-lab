@@ -1,0 +1,116 @@
+{
+ "rooms": 24,
+ "tribe": {
+  "squares": 40.0,
+  "bumps": 2.5,
+  "kicks": 9,
+  "picks": 9,
+  "falls": 0,
+  "moves": {
+   "kick": 22,
+   "ground_pick": 22,
+   "turn": 102,
+   "stand": 10,
+   "walk": 34,
+   "unsure": 84
+  }
+ },
+ "vjepa": {
+  "squares": 45.8,
+  "bumps": 2.7,
+  "kicks": 13,
+  "picks": 12,
+  "falls": 0,
+  "moves": {
+   "kick": 17,
+   "ground_pick": 28,
+   "turn": 146,
+   "stand": 10,
+   "walk": 90,
+   "unsure": 11
+  }
+ },
+ "random": {
+  "squares": 33.1,
+  "bumps": 4.9,
+  "kicks": 7,
+  "picks": 3,
+  "falls": 0,
+  "moves": {
+   "kick": 40,
+   "ground_pick": 42,
+   "turn": 34,
+   "stand": 42,
+   "walk": 43,
+   "unsure": 0
+  }
+ },
+ "walk": {
+  "squares": 19.2,
+  "bumps": 1.1,
+  "kicks": 0,
+  "picks": 0,
+  "falls": 0,
+  "moves": {
+   "kick": 0,
+   "ground_pick": 0,
+   "turn": 0,
+   "stand": 0,
+   "walk": 552,
+   "unsure": 0
+  }
+ },
+ "tribe - walk": {
+  "squares": {
+   "mean": 20.83,
+   "low": 17.25,
+   "high": 24.29
+  },
+  "things": {
+   "mean": 0.75,
+   "low": 0.42,
+   "high": 1.08
+  },
+  "bumps": {
+   "mean": 1.42,
+   "low": 0.5,
+   "high": 2.42
+  }
+ },
+ "tribe - random": {
+  "squares": {
+   "mean": 6.96,
+   "low": 3.0,
+   "high": 10.58
+  },
+  "things": {
+   "mean": 0.33,
+   "low": -0.12,
+   "high": 0.79
+  },
+  "bumps": {
+   "mean": -2.42,
+   "low": -4.08,
+   "high": -0.79
+  }
+ },
+ "tribe - vjepa": {
+  "squares": {
+   "mean": -5.79,
+   "low": -10.12,
+   "high": -1.38
+  },
+  "things": {
+   "mean": -0.29,
+   "low": -0.67,
+   "high": 0.08
+  },
+  "bumps": {
+   "mean": -0.17,
+   "low": -1.08,
+   "high": 0.83
+  }
+ },
+ "roams": true,
+ "choices_matter": false
+}

@@ -36,6 +36,7 @@ def test_page_numbers_match_the_results():
     d = json.loads((HOME / "site/data/results.json").read_text()); assert d["test"] == json.loads((HOME / "docs/results/test-1.json").read_text()) and d["live"] == json.loads((HOME / "docs/results/live-1.json").read_text())
     t = (HOME / "README.md").read_text(); s = d["test"]
     for v in (s["tribe"]["sparrow"]["right"], s["vjepa"]["sparrow"]["right"], s["random"]["sparrow"]["right"], s["tribe"]["nearest"]["right"]): assert f"{v * 100:.1f}%" in t, v
+    m = d["roam"]; assert m == json.loads((HOME / "docs/results/roam-1.json").read_text()) and all(f"{m[w]['squares'] / 16:.1f} m²" in t for w in ("tribe", "random", "walk"))
     assert str(d["live"]["tribe, sparrow"]["worked"]) in t and str(d["live"]["vjepa, sparrow"]["worked"]) in t
 
 

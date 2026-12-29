@@ -54,6 +54,25 @@ The first duck lost sight of the thing about half a metre away. Now the head fol
 
 Both pass. No falls. A kick run takes about 4 s longer. The official walk already takes head commands, so nothing was trained. The kick result is for all the changes together: we did not test looking down apart from the left foot and the second try.
 
+## Roaming
+
+![The duck roaming a room](img/roam.gif)
+
+Look for 4 s, choose, move, and again for 90 s, in 24 new rooms of 5 m by 5 m with two panels, three balls, three toys and another duck. The Sparrows had only been trained on rooms with one thing in them. Under [Rule 3](RULE-3.md):
+
+| Duck | Floor visited, mean | Bumps, mean | Kicked | Reached | Falls |
+|---|---|---|---|---|---|
+| TRIBE v2, Sparrow | 2.5 m² | 2.5 | 9 | 9 | 0 |
+| V-JEPA 2, Sparrow | 2.9 m² | 2.7 | 13 | 12 | 0 |
+| Random moves | 2.1 m² | 4.9 | 7 | 3 | 0 |
+| Always walks | 1.2 m² | 1.1 | 0 | 0 | 0 |
+
+**It roams: pass.** TRIBE's duck visited 20.8 squares of 25 cm more than the one that always walks (95% interval 17.3 to 24.3).
+
+**Its choices matter: not shown.** It kicked or reached 0.33 more things per room than the random duck, with an interval of -0.12 to 0.79. In measures the rule did not judge, it covered more floor than the random duck (+7.0 squares, 3.0 to 10.6) and bumped less (-2.4, -4.1 to -0.8).
+
+The duck was "not sure" in 84 of 274 choices. All four ducks turn towards the side where they have been less, so some of the roaming comes from that rule and not from the brain model. The duck has no map and no destination. This is roaming, not finding the way to a place.
+
 ## Why reading V-JEPA 2 directly scored higher
 
 TRIBE sees only the 1,024 numbers V-JEPA 2 hands it, so it cannot add detail. It was trained to keep what predicts slow brain responses to films, and a 3 cm toy on the floor matters little there. In its 1,152 numbers, 4 directions carry 90% of what varies between our rooms. The small differences we need are still in there, but faint.
@@ -66,7 +85,7 @@ TRIBE sees only the 1,024 numbers V-JEPA 2 hands it, so it cannot add detail. It
 
 - Nothing about a real duck or a real room. Simulated pictures look different.
 - Nothing about TRIBE as a brain model. We used it for something it was not made for, with the mini weights, no sound, and 16 frames instead of 64.
-- Nothing about finding the way. The duck makes one choice per look among five moves, with one thing in the room.
+- Nothing about finding the way to a place. The duck makes one choice per look among five moves.
 - The duck's own position is exact in simulation. A real duck's drifts.
 - The ground pick is scored by the beak coming within 3 cm. We did not check holding, and the pick itself runs without looking.
 - The new movement was not run together with the choosers, so there is no new whole-run number.
@@ -85,6 +104,6 @@ One rented RTX 3090 for under an hour: $0.18, then destroyed. The rest ran on a 
 
 ## Next
 
-1. Repeat look, choose, move, so that the duck roams a room it has never seen.
+1. Training on rooms with many things in them, so that it is less often unsure.
 2. Scenes with people, sound and social cues, where a brain model should have its best chance.
 3. A real MicroDuck, by someone who has one.
