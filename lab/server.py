@@ -22,10 +22,23 @@ def make_app(port):
     @app.post("/api/run")
     async def run(request: Request):
         try:
-            kind = str(json.loads((await request.body())[:200] or b"{}").get("kind", "any"))
+            q = json.loads((await request.body())[:200] or b"{}"); kind, eye, reader = str(q.get("kind", "any")), q.get("eye", "tribe"), q.get("reader", "nearest")
+            if eye not in ("tribe", "vjepa", "random") or reader not in ("nearest", "sparrow"): raise ValueError
         except (ValueError, AttributeError):
             return JSONResponse({"error": "that is not a scene"}, 400)
-        return JSONResponse(await asyncio.get_running_loop().run_in_executor(pool, play.for_page, kind))
+        return JSONResponse(await asyncio.get_running_loop().run_in_executor(pool, play.for_page, kind, eye, reader))
+    @app.post("/api/quack")
+    async def quack(request: Request):
+        import quack_link
+        try:
+            q = json.loads((await request.body())[:200]); move, side = q["move"], float(q.get("side", 0))
+            if move not in quack_link.STEPS and move != "unsure": raise ValueError
+        except (ValueError, KeyError, TypeError):
+            return JSONResponse({"error": "that is not a move"}, 400)
+        try:
+            return JSONResponse({"answer": await asyncio.wait_for(quack_link.send(move, side), 25)})
+        except Exception:
+            return JSONResponse({"error": "Quack did not answer. Is it running on port 8098?"}, 502)
     app.mount("/", StaticFiles(directory=SITE, html=True))
     return app
 

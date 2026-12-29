@@ -21,3 +21,4 @@ pre{background:var(--ink);color:#E8EDFA;border-radius:16px;padding:18px 20px;ove
 .verdict{font:800 30px/1.15 Gabarito;color:var(--ink);margin-top:14px}.good{color:var(--good)}.bad{color:var(--bad)}label.tick{display:inline-flex;gap:10px;align-items:center;font-weight:600;color:var(--ink);min-height:46px}label.tick input{width:22px;height:22px}
 table{border-collapse:collapse;width:100%;margin-top:18px}td,th{text-align:left;padding:9px 12px 9px 0;border-bottom:2px solid var(--line);font-size:16.5px}
 @media(max-width:860px){.view,.bench{grid-template-columns:minmax(0,1fr)}.eye{max-width:300px}.picks{display:flex;overflow-x:auto}.picks button{flex:0 0 150px}}
+#brain{width:100%;aspect-ratio:3/2;display:block;margin-top:8px}select{font:500 17px Atkinson;min-height:46px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);padding:8px 12px}label{font-weight:600;color:var(--ink)}#nearBox{padding-bottom:56px}#nearBox .near{max-width:900px}

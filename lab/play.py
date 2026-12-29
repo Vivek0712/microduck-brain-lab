@@ -3,7 +3,7 @@ import base64, io
 import numpy as np
 import act, world as W
 
-_chooser = None
+_chooser = _cortex = None
 
 
 def jpeg(img, size=256):
@@ -26,10 +26,13 @@ def episode(kind, seed, split="test", choose=None, record=False):
     return out
 
 
-def for_page(kind):
-    global _chooser
+def for_page(kind, eye='tribe', reader='nearest'):
+    global _chooser, _cortex
     if _chooser is None and (W.HOME / "models/chooser.npz").exists():
         from choose import Chooser
         _chooser = Chooser()
+    if _chooser is None and _cortex is None and (W.HOME / "models/calm.npz").exists():
+        from choose import Cortex
+        _cortex = Cortex()
     rng = np.random.default_rng(); kind = kind if kind in W.KINDS else W.KINDS[rng.integers(5)]
-    return episode(kind, rng.integers(10 ** 6, 10 ** 7), "test", _chooser, True)
+    return episode(kind, rng.integers(10 ** 6, 10 ** 7), "test", (lambda f: _chooser(f, eye, reader)) if _chooser else _cortex and (lambda f: by_hand(kind) | dict(cortex=_cortex(f))), True)

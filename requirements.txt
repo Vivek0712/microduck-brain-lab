@@ -1,0 +1,15 @@
+torch==2.6.0
+transformers==4.57.6
+numpy==2.2.6
+x_transformers==1.27.20
+einops
+pyyaml
+neuralset==0.0.2
+neuraltrain==0.0.2
+exca==0.5.20
+mujoco==4.2.0
+onnxruntime
+pillow
+fastapi
+uvicorn
+mcp

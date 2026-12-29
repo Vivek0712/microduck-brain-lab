@@ -86,7 +86,7 @@ def act(w, move, spots=None):
         for _ in range(200): w.step()
     end, after = w.pose(), thing(); went = math.hypot(end[0] - start[0], end[1] - start[1])
     spun = abs(math.degrees((end[2] - start[2] + math.pi) % (2 * math.pi) - math.pi))
-    out = dict(move=move, fell=w.fell, touched=w.touched, went=round(went, 3), spun=round(spun), found=bool(spots))
+    out = dict(move=move, fell=w.fell, touched=w.touched, went=round(went, 3), spun=round(spun), found=bool(spots), side=side or 0)
     if w.kind == "ball": out["rolled"] = round(float(np.hypot(*(after - before)[:2])), 3)
     if w.kind == "toy" and beak is not None:
         near = beak[beak[:, 2] < .045]; out["beak"] = round(float(np.hypot(*(near[:, :2] - after[:2]).T).min()), 3) if len(near) else 9.
