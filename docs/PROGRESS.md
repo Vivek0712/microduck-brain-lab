@@ -34,3 +34,5 @@ TRIBE's brain part adds 0.15 s. The limit was 2 s, so 64 frames fails it on this
 Things I got wrong on the way: the walk ignores commands under about 0.25 m/s; my first crop cut off walls; an early kick score of 26 counted bumps, and the strict count was 18 until the duck learned to pause and look before the last half metre.
 
 **Stage 3, pass rule: [RULE-1.md](RULE-1.md), committed before any test room was built.**
+
+**Stages 4 to 6: done.** 1,500 training, 300 development and 500 test looks recorded on a rented RTX 3090 ($0.18, destroyed). Test scored once. The brain part did not help: 80.7% against 98.4% without it. Whole runs: 146 and 180 of 200. The trained chooser is on the page, and moves can be sent to Quack. Full story: [REPORT.md](REPORT.md).

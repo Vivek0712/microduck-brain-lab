@@ -1,0 +1,228 @@
+{
+ "rooms": 200,
+ "runs": 516,
+ "tribe, nearest": {
+  "chose_right": 108,
+  "worked": 103,
+  "fell": 0,
+  "touched": 1,
+  "kinds": {
+   "ball": [
+    14,
+    11
+   ],
+   "toy": [
+    6,
+    4
+   ],
+   "wall": [
+    38,
+    38
+   ],
+   "duck": [
+    37,
+    37
+   ],
+   "clear": [
+    13,
+    13
+   ]
+  }
+ },
+ "tribe, sparrow": {
+  "chose_right": 159,
+  "worked": 146,
+  "fell": 0,
+  "touched": 1,
+  "kinds": {
+   "ball": [
+    34,
+    25
+   ],
+   "toy": [
+    25,
+    21
+   ],
+   "wall": [
+    36,
+    36
+   ],
+   "duck": [
+    40,
+    40
+   ],
+   "clear": [
+    24,
+    24
+   ]
+  }
+ },
+ "vjepa, nearest": {
+  "chose_right": 124,
+  "worked": 116,
+  "fell": 0,
+  "touched": 1,
+  "kinds": {
+   "ball": [
+    23,
+    16
+   ],
+   "toy": [
+    14,
+    13
+   ],
+   "wall": [
+    34,
+    34
+   ],
+   "duck": [
+    39,
+    39
+   ],
+   "clear": [
+    14,
+    14
+   ]
+  }
+ },
+ "vjepa, sparrow": {
+  "chose_right": 196,
+  "worked": 180,
+  "fell": 0,
+  "touched": 0,
+  "kinds": {
+   "ball": [
+    40,
+    29
+   ],
+   "toy": [
+    38,
+    33
+   ],
+   "wall": [
+    40,
+    40
+   ],
+   "duck": [
+    40,
+    40
+   ],
+   "clear": [
+    38,
+    38
+   ]
+  }
+ },
+ "random, nearest": {
+  "chose_right": 118,
+  "worked": 110,
+  "fell": 0,
+  "touched": 1,
+  "kinds": {
+   "ball": [
+    21,
+    14
+   ],
+   "toy": [
+    9,
+    8
+   ],
+   "wall": [
+    36,
+    36
+   ],
+   "duck": [
+    40,
+    40
+   ],
+   "clear": [
+    12,
+    12
+   ]
+  }
+ },
+ "random, sparrow": {
+  "chose_right": 188,
+  "worked": 172,
+  "fell": 0,
+  "touched": 0,
+  "kinds": {
+   "ball": [
+    40,
+    29
+   ],
+   "toy": [
+    35,
+    30
+   ],
+   "wall": [
+    40,
+    40
+   ],
+   "duck": [
+    40,
+    40
+   ],
+   "clear": [
+    33,
+    33
+   ]
+  }
+ },
+ "told the right move": {
+  "chose_right": 200,
+  "worked": 182,
+  "fell": 0,
+  "touched": 0,
+  "kinds": {
+   "ball": [
+    40,
+    29
+   ],
+   "toy": [
+    40,
+    33
+   ],
+   "wall": [
+    40,
+    40
+   ],
+   "duck": [
+    40,
+    40
+   ],
+   "clear": [
+    40,
+    40
+   ]
+  }
+ },
+ "always walks": {
+  "chose_right": 40,
+  "worked": 40,
+  "fell": 0,
+  "touched": 67,
+  "kinds": {
+   "ball": [
+    0,
+    0
+   ],
+   "toy": [
+    0,
+    0
+   ],
+   "wall": [
+    0,
+    0
+   ],
+   "duck": [
+    0,
+    0
+   ],
+   "clear": [
+    40,
+    40
+   ]
+  }
+ }
+}

@@ -15,7 +15,7 @@ export class Stage {
     this.duck = drawDuck(duck, 0xffd21f); this.scene.add(this.duck.root); this.props = new T.Group(); this.scene.add(this.props)
     this.a = V(0, 0, 0); this.b = V(0, 0, 0); this.qa = new T.Quaternion(); this.qb = new T.Quaternion()
   }
-  wear(cortex) { this.crown = cortex.group; this.crown.scale.setScalar(.052); this.crown.rotation.z = -Math.PI / 2; this.scene.add(this.crown) }
+  wear(cortex) { this.crown = cortex.group; this.crown.scale.setScalar(.066); this.crown.rotation.z = -Math.PI / 2; this.scene.add(this.crown) }
   set(run) {
     this.run = run; this.time = 0; this.look = null; this.props.clear(); this.thing = null
     const t = run.thing; if (!t) return
@@ -31,9 +31,9 @@ export class Stage {
     this.a.fromArray(A).lerp(this.b.fromArray(B), u); this.qa.set(A[4], A[5], A[6], A[3]); this.qb.set(B[4], B[5], B[6], B[3]); this.qa.slerp(this.qb, u)
     this.duck.pose(this.a, this.qa, A.slice(7, 22).map((v, j) => v + (B[7 + j] - v) * u))
     if (this.thing && A.length > 22) this.thing.position.set(A[22], A[23], A[24])
-    if (this.crown) { this.duck.root.updateMatrixWorld(true); const h = V(0, 0, 0).setFromMatrixPosition(this.duck.head.matrixWorld); h.z += .13; this.crown.position.lerp(h, this.time < .05 ? 1 : 1 - Math.exp(-dt * 9)) }
-    const want = V(this.a.x + .22, this.a.y, .1); this.look ? this.look.lerp(want, 1 - Math.exp(-dt * 3)) : this.look = want
-    const far = this.cam.aspect < 1.1 ? 2.3 : 1.75; this.cam.position.set(this.look.x - far * .28, this.look.y - far * .86, .1 + far * .42); this.cam.lookAt(this.look)
+    if (this.crown) { this.duck.root.updateMatrixWorld(true); const h = V(0, 0, 0).setFromMatrixPosition(this.duck.head.matrixWorld); h.z += .135; this.crown.position.lerp(h, this.time < .05 ? 1 : 1 - Math.exp(-dt * 9)) }
+    const want = V(this.a.x + .3, this.a.y, .17); this.look ? this.look.lerp(want, 1 - Math.exp(-dt * 3)) : this.look = want
+    const far = this.cam.aspect < 1.1 ? 2.3 : 1.5; this.cam.position.set(this.look.x - far * .28, this.look.y - far * .86, .1 + far * .42); this.cam.lookAt(this.look)
     this.sun.position.set(this.look.x - 1, this.look.y - 1.2, 2.6); this.sun.target.position.copy(this.look); this.r.render(this.scene, this.cam)
   }
 }

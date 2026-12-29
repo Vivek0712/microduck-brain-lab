@@ -15,7 +15,7 @@ export class Cortex {
   rest() { this.goal.fill(0) }
   paint() {                                     // grey folds, then dark red to yellow where the prediction is above its usual level
     const c = this.color.array, d = this.c.deep
-    for (let i = 0; i < N; i++) { const grey = .93 - d[i] / 255 * .5, h = Math.min(1, Math.max(0, (this.now[i] - .45) / 1.5)), a = Math.min(1, h * 4), k = i * 3; c[k] = grey * (1 - a) + (.72 + .28 * Math.min(1, h * 2)) * a; c[k + 1] = grey * (1 - a) + .82 * h ** 1.3 * a; c[k + 2] = grey * (1 - a) + .03 * a }
+    for (let i = 0; i < N; i++) { const grey = .78 - d[i] / 255 * .66, h = Math.min(1, Math.max(0, (this.now[i] - .45) / 1.5)), a = Math.min(1, h * 4), k = i * 3; c[k] = grey * (1 - a) + (.72 + .28 * Math.min(1, h * 2)) * a; c[k + 1] = grey * (1 - a) + .82 * h ** 1.3 * a; c[k + 2] = grey * (1 - a) + .03 * a }
     this.color.needsUpdate = true
   }
   shape() {

@@ -44,7 +44,8 @@ class Chooser:
         if (eye, c["way"]) not in self.mem: self.mem[eye, c["way"]] = score.numbers(self.d, eye, c["way"], self.brains)
         mem = self.mem[eye, c["way"]]; s = self.set[eye]["nearest"]; near = score.nearest(mem, self.d["kind"], n, 5, s["scale"])[1][0]
         p = (score.nearest(mem, self.d["kind"], n, c["k"], c["scale"])[0] if reader == "nearest" else np.mean([score.scores(m, n) for m in self.nets[eye]], 0))[0]
-        took = time.time() - t; top = int(p.argmax()); sure = p[top] >= c["limit"]; kind = W.KINDS[top]; how = f"{round(p[top] * c['k'])} of the {c['k']} closest examples show" if reader == "nearest" else "The Sparrow reads this as"
+        # A limit above 1 means no level was good enough on the development rooms, so the chooser always answers.
+        took = time.time() - t; top = int(p.argmax()); sure = c["limit"] > 1 or p[top] >= c["limit"]; kind = W.KINDS[top]; how = f"{round(p[top] * c['k'])} of the {c['k']} closest examples show" if reader == "nearest" else "The Sparrow reads this as"
         out = dict(move=W.MOVES[kind] if sure else "unsure", bars=[(W.MOVES[k], round(float(p[i]), 3)) for i, k in enumerate(W.KINDS)], took=round(took, 2), eye=LABEL[eye],
                    why=f"{how} {SAY[kind]}." + ("" if sure else " That is not sure enough, so the duck stands still."), near=[dict(kind=W.KINDS[self.d["kind"][i]], img=base64.b64encode(self.d["thumb"][i]).decode()) for i in near])
         self.cortex = self.cortex or Cortex(self.see, self.brains)

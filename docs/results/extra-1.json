@@ -1,0 +1,35 @@
+{
+ "tribe": {
+  "1500": {
+   "right": 0.88,
+   "stopped": 1425
+  },
+  "7500": {
+   "right": 0.9266666666666666,
+   "stopped": 7225
+  },
+  "directions_for_90_percent": 4
+ },
+ "vjepa": {
+  "1500": {
+   "right": 0.99,
+   "stopped": 1275
+  },
+  "7500": {
+   "right": 0.9966666666666667,
+   "stopped": 7400
+  },
+  "directions_for_90_percent": 17
+ },
+ "random": {
+  "1500": {
+   "right": 0.98,
+   "stopped": 800
+  },
+  "7500": {
+   "right": 0.9866666666666667,
+   "stopped": 7225
+  },
+  "directions_for_90_percent": 17
+ }
+}
