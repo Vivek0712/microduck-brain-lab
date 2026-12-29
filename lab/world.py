@@ -103,13 +103,17 @@ class World:
             w.add_geom(name="thing", type=box, size=half, pos=[x + .03, side, half[2]], euler=[0, 0, rng.uniform(-.25, .25)], rgba=[*colour(rng, [(0, 1)], (0, .7), (.3, 1)), 1], **solid)
         elif kind == "duck":
             self.other(spec, x, side, rng.uniform(0, 2 * math.pi))
+        self.start(spec, rng, seed)
+        if kind != "clear": self.thing = self.duck.model.geom("thing").id
+
+    def start(self, spec, rng, seed):
+        """Put the duck in the finished room."""
         d = self.duck = q.Duck(False); d.model = m = spec.compile(); m.opt.timestep = 1 / q.HZ / q.SUBSTEPS
         d.data = mujoco.MjData(m); d.servos = q.Servos(m); mujoco.mj_setConst(m, d.data)
         yaw = rng.uniform(-3, 3) * math.pi / 180
         d.data.qpos[:7] = [0, 0, .12, math.cos(yaw / 2), 0, 0, math.sin(yaw / 2)]; d.data.qpos[d.at[:, 0]] = d.home + rng.uniform(-.03, .03, 15) * (np.arange(15) != q.MOUTH)
         d.servos.random, d.servos.queue = np.random.default_rng([seed, 5]), [d.joints()] * 7
         mujoco.mj_forward(m, d.data)
-        if kind != "clear": self.thing = m.geom("thing").id
         self.net, self.rng, self.tilt = Neck(q.Network(POLICIES / "velstand.onnx")), rng, rng.normal(0, math.radians(.7), 3)
         self.blur, self.noise, self.gain = rng.uniform(0, .12), rng.uniform(0, 6), rng.uniform(.8, 1.2)
         self.renderer = self.last = self.watch = None; self.lean = 0.; self.film, self.ticks, self.touched, self.fell = [], 0, False, False
