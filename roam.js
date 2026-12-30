@@ -1,0 +1,49 @@
+// A recorded roam: the room in 3D, the duck's own camera, its track on a map, and every choice it made.
+import * as T from './vendor/three.module.min.js'
+import { V, mat, drawDuck } from './duck.js'
+import { Cortex } from './brain.js'
+const SAY = { kick: 'Kick', ground_pick: 'Pick up', turn: 'Turn away', stand: 'Wait', walk: 'Walk on', unsure: 'Not sure' }, HUE = { kick: '#FF8364', ground_pick: '#37BFB0', turn: '#B49CFF', stand: '#69B1FF', walk: '#8FD07C', unsure: '#A9B6CB' }
+export async function startRoam(root, model, shapes) {
+  const $ = s => root.querySelector(s), canvas = $('.r-room'), r = new T.WebGLRenderer({ canvas, antialias: true }), scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1.6, .05, 40), duck = drawDuck(model, 0xffd21f), crown = new Cortex(shapes), eye = $('.r-eye').getContext('2d'), map = $('.r-map'), m = map.getContext('2d')
+  r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; cam.up.set(0, 0, 1); scene.background = new T.Color('#8FD07C'); const sun = new T.DirectionalLight(0xffffff, 2.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .004; sun.shadow.radius = 5; Object.assign(sun.shadow.camera, { left: -1.8, right: 1.8, top: 1.8, bottom: -1.8, near: .1, far: 9 })
+  crown.group.scale.setScalar(.066); crown.group.rotation.z = -Math.PI / 2; const room = new T.Group(); scene.add(room, duck.root, crown.group, sun, sun.target, new T.HemisphereLight(0xffffff, 0xe6f5df, 2.2))
+  let d = null, t = 0, last = 0, on = false, step = -2, speed = 2, loose = [], walls = [], look = null, w0 = 0, h0 = 0, ask = 0; const qa = new T.Quaternion(), qb = new T.Quaternion(), a = V(0, 0, 0), b = V(0, 0, 0)
+  async function open(n) {
+    const mine = ++ask; root.querySelectorAll('.r-pick button[aria-pressed]').forEach((e, i) => e.setAttribute('aria-pressed', i + 1 === n)); const got = await (await fetch(`data/room-${n}.json`)).json(); got.pics = await Promise.all(got.camera.map(async ([s, x]) => { const i = new Image(); i.src = 'data:image/webp;base64,' + x; await i.decode(); return [s, i] })); if (mine !== ask) return
+    d = got; t = 0; step = -2; look = null; crown.rest(); room.clear(); loose = []; walls = []
+    const tile = document.createElement('canvas'), q = tile.getContext('2d'); tile.width = tile.height = 128; q.fillStyle = '#EFE3C8'; q.fillRect(0, 0, 128, 128); q.fillStyle = '#E3D4B2'; q.fillRect(0, 0, 64, 64); q.fillRect(64, 64, 64, 64)          // plain tiles of 25 cm, so that movement shows: the duck saw another floor
+    const skin = new T.CanvasTexture(tile); skin.wrapS = skin.wrapT = T.RepeatWrapping; skin.repeat.set(d.half * 4, d.half * 4); skin.colorSpace = T.SRGBColorSpace; skin.anisotropy = 8; const floor = new T.Mesh(new T.PlaneGeometry(d.half * 2, d.half * 2), new T.MeshStandardMaterial({ map: skin, roughness: .95, color: 0xc9c9c9 })); floor.receiveShadow = true; room.add(floor)
+    for (const i of d.items) { const c = new T.Color(...i.rgb); let o
+      if (i.kind === 'duck') { o = drawDuck(model, c); o.pose(V(i.at[0], i.at[1], .12), qa.setFromAxisAngle(V(0, 0, 1), i.yaw), REST); room.add(o.root); continue }
+      const s = i.size, g = i.shape === 'sphere' ? new T.SphereGeometry(s[0], 32, 22) : i.shape === 'box' ? new T.BoxGeometry(...s.map(v => v * 2)) : i.shape === 'cylinder' ? new T.CylinderGeometry(s[0], s[0], s[1] * 2, 24).rotateX(Math.PI / 2) : i.shape === 'capsule' ? new T.CapsuleGeometry(s[0], s[1] * 2, 8, 16).rotateX(Math.PI / 2) : new T.SphereGeometry(1, 24, 16).scale(...s)
+      o = new T.Mesh(g, mat(c)); o.position.set(...i.at); o.rotation.z = i.yaw; o.castShadow = o.receiveShadow = true; if (i.name.startsWith('wall')) { o.material.transparent = true; o.castShadow = false; walls.push(o) } room.add(o); if (i.kind === 'ball' || i.kind === 'toy') loose.push(o) }
+    $('.r-log').replaceChildren(); $('.r-total').textContent = ''
+  }
+  const REST = await fetch('data/demo.json').then(x => x.json()).then(x => x.run.rest)
+  function plan() {                             // the map: squares visited, the track, and a dot for each choice
+    const S = map.width, k = S / (d.half * 2 + .2), X = x => S / 2 + x * k, Y = y => S / 2 - y * k, n = Math.min(d.film.length, Math.floor(t * d.rate) + 1), seen = new Set(); m.fillStyle = '#fff'; m.fillRect(0, 0, S, S)
+    for (let i = 0; i < n; i += 3) { const cx = Math.floor(d.film[i][0] / d.cell + .5), cy = Math.floor(d.film[i][1] / d.cell + .5), key = cx + ',' + cy; if (seen.has(key)) continue; seen.add(key); m.fillStyle = '#FFE58A'; m.fillRect(X((cx - .5) * d.cell) + 1, Y((cy + .5) * d.cell) + 1, d.cell * k - 2, d.cell * k - 2) }
+    for (const i of d.items) { m.save(); m.translate(X(i.at[0]), Y(i.at[1])); m.rotate(-i.yaw); m.fillStyle = i.kind === 'wall' ? '#17223F' : `rgb(${i.rgb.map(v => v * 255 | 0)})`; if (i.kind === 'wall') m.fillRect(-i.size[0] * k, -i.size[1] * k, Math.max(4, i.size[0] * 2 * k), i.size[1] * 2 * k); m.restore() }
+    d.items.filter(i => i.kind === 'ball' || i.kind === 'toy').forEach((i, j) => { const f = d.film[n - 1], q = 22 + j * 3; m.fillStyle = `rgb(${i.rgb.map(v => v * 255 | 0)})`; m.strokeStyle = '#17223F'; m.lineWidth = 2; m.beginPath(); i.kind === 'ball' ? m.arc(X(f[q]), Y(f[q + 1]), 8, 0, 7) : m.rect(X(f[q]) - 5, Y(f[q + 1]) - 5, 10, 10); m.fill(); m.stroke() })
+    const other = d.items.find(i => i.kind === 'duck'); m.fillStyle = '#69B1FF'; m.beginPath(); m.arc(X(other.at[0]), Y(other.at[1]), 12, 0, 7); m.fill(); m.stroke()
+    m.strokeStyle = '#17223F'; m.lineWidth = 3; m.lineJoin = 'round'; m.beginPath(); for (let i = 0; i < n; i += 2) m.lineTo(X(d.film[i][0]), Y(d.film[i][1])); m.stroke()
+    d.steps.forEach((s, i) => { if (i > step) return; m.fillStyle = HUE[s.move]; m.lineWidth = 2; m.beginPath(); m.arc(X(s.at[0]), Y(s.at[1]), 7, 0, 7); m.fill(); m.stroke() })
+    const f = d.film[n - 1], h = Math.atan2(2 * (f[3] * f[6] + f[4] * f[5]), 1 - 2 * (f[5] ** 2 + f[6] ** 2)); m.save(); m.translate(X(f[0]), Y(f[1])); m.rotate(-h); m.fillStyle = '#FFD02E'; m.beginPath(); m.moveTo(17, 0); m.lineTo(-10, 10); m.lineTo(-5, 0); m.lineTo(-10, -10); m.closePath(); m.fill(); m.stroke(); m.restore()
+    $('.r-area').textContent = `${(seen.size * d.cell ** 2).toFixed(1)} m² visited`
+  }
+  function draw(dt) {
+    const x = Math.min(d.film.length - 1.001, t * d.rate), i = Math.floor(x), u = x - i, A = d.film[i], B = d.film[i + 1]; a.fromArray(A).lerp(b.fromArray(B), u); qa.set(A[4], A[5], A[6], A[3]); qb.set(B[4], B[5], B[6], B[3]); qa.slerp(qb, u); duck.pose(a, qa, A.slice(7, 22).map((v, j) => v + (B[7 + j] - v) * u)); loose.forEach((o, j) => o.position.fromArray(A, 22 + j * 3))
+    duck.root.updateMatrixWorld(true); const top = V(0, 0, 0).setFromMatrixPosition(duck.head.matrixWorld); top.z += .135; crown.group.position.lerp(top, look ? 1 - Math.exp(-dt * 10) : 1); crown.step(dt)
+    const want = V(a.x, a.y, .1); look ? look.lerp(want, 1 - Math.exp(-dt * 2.5)) : look = want; cam.position.set(look.x - .55, look.y - 1.6, 1.02); cam.lookAt(look); walls.forEach(o => { const p = o.position, front = Math.abs(p.y) > Math.abs(p.x) ? p.y < 0 && cam.position.y < p.y + .1 : p.x < 0 && cam.position.x < p.x + .1; o.material.opacity = front ? .1 : .85 }); sun.position.set(look.x - 1.2, look.y - 1.4, 3.2); sun.target.position.copy(look)
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (w && (w !== w0 || h !== h0)) { w0 = w; h0 = h; r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix() } r.render(scene, cam)
+    let p = d.pics[0]; for (const q of d.pics) if (q[0] <= t) p = q; eye.drawImage(p[1], 0, 0, 176, 176)
+    let s = -1; d.steps.forEach((q, j) => { if (q.decided <= t) s = j }); if (s !== step) { for (let j = Math.max(0, step + 1); j <= s; j++) { const e = document.createElement('li'); e.innerHTML = `<i style="background:${HUE[d.steps[j].move]}"></i><span>${SAY[d.steps[j].move]}</span><small>${Math.round(d.steps[j].decided)} s</small>`; $('.r-log').prepend(e) } step = s; if (s >= 0) crown.set(d.steps[s].cortex) }
+    const now = d.steps[step], busy = now && t < now.end; $('.r-now').textContent = busy ? SAY[now.move] : 'Looking'; $('.r-now').style.background = busy ? HUE[now.move] : '#fff'
+    if (now && !busy && now.worked !== null) { const e = $('.r-log').firstChild.querySelector('span'); if (!e.dataset.done) { e.dataset.done = 1; e.textContent += now.worked ? ', done' : ', missed' } }
+    plan(); $('.r-bar b').style.width = 100 * t / d.total.seconds + '%'
+  }
+  const loop = now => { if (!on) return; const dt = Math.max(0, Math.min(.1, (now - last) / 1000)); last = now; if (d) { t = Math.min(d.total.seconds, t + dt * speed); draw(dt); if (t >= d.total.seconds && !$('.r-total').textContent) { const o = d.total; $('.r-total').textContent = `${Math.round(o.seconds)} seconds, ${o.kicks} kicked, ${o.picks} picked up, ${o.bumps} ${o.bumps === 1 ? 'bump' : 'bumps'}, ${o.fell ? 'one fall' : 'no falls'}.` } } requestAnimationFrame(loop) }
+  root.querySelectorAll('.r-pick button[aria-pressed]').forEach((e, i) => { e.onclick = () => open(i + 1) }); $('.r-speed').onclick = e => { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; e.target.textContent = `Speed ${speed}x` }; $('.r-bar').onclick = e => { const q = $('.r-bar').getBoundingClientRect(); if (!d) return; t = (e.clientX - q.left) / q.width * d.total.seconds; step = -2; look = null; $('.r-log').replaceChildren(); $('.r-total').textContent = ''; draw(.02) }
+  root.at = s => { on = false; const dt = Math.max(.02, Math.min(.2, s - t)); t = s; draw(dt) }; root.ready = () => !!d; await open(1); draw(.02)
+  new IntersectionObserver(e => { const v = e[0].isIntersecting; if (v && !on) { on = true; last = performance.now(); requestAnimationFrame(loop) } else if (!v) on = false }, { rootMargin: '60px' }).observe(root)
+}
