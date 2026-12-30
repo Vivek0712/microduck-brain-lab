@@ -4,7 +4,7 @@
 
 **A simulated MicroDuck that sees through a model of the human brain and picks its own next move.**
 
-[Open the lab](https://brain.sparrowdecider.com) &nbsp;|&nbsp; [Read the report](docs/REPORT.md) &nbsp;|&nbsp; [Credits](CREDITS.md)
+[Open the lab](https://vivek0712.github.io/microduck-brain-lab/) &nbsp;|&nbsp; [Read the report](docs/REPORT.md) &nbsp;|&nbsp; [Credits](CREDITS.md)
 
 ![The duck roams a room on its own. A small brain over its head glows as it looks, and a map fills in behind it](docs/img/roam.gif)
 
@@ -87,4 +87,4 @@ To send each move to a duck in [Quack](https://github.com/cagataycali/quack-the-
 
 None of them has endorsed this. Our code is MIT. TRIBE v2 is CC BY-NC 4.0 and the duck's 3D shapes are CC BY-NC-SA 4.0, so the whole, pictures included, is for non-commercial use.
 
-Made by [Sparrow Decider](https://sparrowdecider.com), the team behind [Move Lab](https://microduck.sparrowdecider.com).
+Made by [Sparrow Decider](https://sparrowdecider.com), the team behind [Move Lab](https://vivek0712.github.io/microduck-move-lab/).
