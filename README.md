@@ -20,7 +20,7 @@
 |---|---|
 | **See** | [V-JEPA 2](https://huggingface.co/facebook/vjepa2-vitl-fpc64-256) by Meta turns the last 4 seconds of the duck's camera into 1,024 numbers. |
 | **Think** | [TRIBE v2](https://github.com/facebookresearch/tribev2) by Meta predicts how 20,484 points of an average person's cortex would respond to that video. |
-| **Choose** | A small [Sparrow Decider](https://sparrowdecider.com) reads TRIBE's embeddings and scores five moves. If it is not sure, the duck waits. |
+| **Choose** | A small [Sparrow Decider](https://github.com/sparrow-decider) reads TRIBE's embeddings and scores five moves. If it is not sure, the duck waits. |
 | **Move** | MicroDuck's official policies kick, pick up, turn, wait or walk, with the duck's eyes on the target. |
 
 **What is a Sparrow Decider?** A small decision model: it picks one answer from a fixed list and says how sure it is. This one has 0.36 million weights and was trained from scratch on TRIBE's embeddings from 1,500 simulated rooms. TRIBE and V-JEPA 2 were not changed. It is separate from the text models in the `sparrow-decider` package.
@@ -87,4 +87,4 @@ To send each move to a duck in [Quack](https://github.com/cagataycali/quack-the-
 
 None of them has endorsed this. Our code is MIT. TRIBE v2 is CC BY-NC 4.0 and the duck's 3D shapes are CC BY-NC-SA 4.0, so the whole, pictures included, is for non-commercial use.
 
-Made by [Sparrow Decider](https://sparrowdecider.com), the team behind [Move Lab](https://vivek0712.github.io/microduck-move-lab/).
+Made by [Sparrow Decider](https://github.com/sparrow-decider), the team behind [Move Lab](https://vivek0712.github.io/microduck-move-lab/).

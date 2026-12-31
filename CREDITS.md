@@ -15,4 +15,4 @@ Brain Lab stands on other people's work. None of them has endorsed it.
 
 The duck on the page is the real MicroDuck model. `site/vendor/microduck/duck.bin` is Quack's browser version of Pollen's 3D shapes, copied unchanged and recoloured by the page. It is CC BY-NC-SA 4.0, and so are all pictures of the duck here. `site/duck.js` is adapted from Quack's `model.ts`, MIT, Copyright (c) 2026 Cagatay Cali.
 
-Brain Lab is made by [Sparrow Decider](https://sparrowdecider.com) and reuses the theme and approach of our own [Move Lab](https://microduck.sparrowdecider.com).
+Brain Lab is made by [Sparrow Decider](https://github.com/sparrow-decider) and reuses the theme and approach of our own [Move Lab](https://vivek0712.github.io/microduck-move-lab/).
